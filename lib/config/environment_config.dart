@@ -21,5 +21,8 @@ class EnvironmentConfig {
     defaultValue: 'circuitverse://auth/callback/github',
   );
 
-  static String CV_BASE_URL = CV_API_BASE_URL.replaceAll('/api/v1', '');
+  static String CV_BASE_URL = CV_API_BASE_URL.replaceFirst(
+    RegExp(r'/api/v1/?$'),
+    '',
+  );
 }
