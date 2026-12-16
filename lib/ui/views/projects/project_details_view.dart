@@ -158,10 +158,7 @@ class _ProjectDetailsViewState extends State<ProjectDetailsView> {
   }
 
   String _getImageUrl() {
-    final base = Uri.parse(
-      EnvironmentConfig.CV_API_BASE_URL,
-    ).replace(pathSegments: []).toString().replaceAll(RegExp(r'\/+$'), '');
-    return '$base${_recievedProject.attributes.imagePreview.url}';
+    return '${EnvironmentConfig.CV_BASE_URL}${_recievedProject.attributes.imagePreview.url}';
   }
 
   Widget _buildStarsComponent() {

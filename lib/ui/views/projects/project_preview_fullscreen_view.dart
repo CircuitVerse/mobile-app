@@ -47,10 +47,7 @@ class ProjectPreviewFullScreen extends StatelessWidget {
   }
 
   String _getImageUrl() {
-    final base = Uri.parse(
-      EnvironmentConfig.CV_API_BASE_URL,
-    ).replace(pathSegments: []).toString().replaceAll(RegExp(r'\/+$'), '');
-    return '$base${project.attributes.imagePreview.url}';
+    return '${EnvironmentConfig.CV_BASE_URL}${project.attributes.imagePreview.url}';
   }
 
   @override
