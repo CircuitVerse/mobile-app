@@ -19,6 +19,7 @@ class FeaturedProjectsViewModel extends BaseModel {
   List<Project> get projects =>
       _showSearchedResult ? _searchedProjects : _featuredProjects;
 
+  int _searchId = 0;
   Projects? _previousSearchedProjectsBatch;
 
   Projects? get previousSearchedProjectsBatch => _previousSearchedProjectsBatch;
@@ -91,32 +92,30 @@ class FeaturedProjectsViewModel extends BaseModel {
   }
 
   Future searchProjects(String query, {int size = 5, bool load = false}) async {
+    if (!load) {
+      _searchId++;
+      _searchedProjects.clear();
+      _previousSearchedProjectsBatch = null;
+    }
+    final searchId = _searchId;
+    final String? next = previousSearchedProjectsBatch?.links.next;
+    setStateFor(SEARCH_PROJECTS, ViewState.Busy);
+
     try {
-      setStateFor(SEARCH_PROJECTS, ViewState.Busy);
-      if (!load) _searchedProjects.clear();
-      if (previousSearchedProjectsBatch?.links.next != null) {
-        // fetch next batch of projects..
-        String _nextPageLink = previousSearchedProjectsBatch?.links.next;
+      final batch =
+          await _projectsApi.searchProjects(
+            query,
+            page: next == null ? 1 : _getNextPageNumber(next),
+            size: size,
+          )!;
+      if (searchId != _searchId) return;
 
-        var _nextPageNumber = _getNextPageNumber(_nextPageLink);
-
-        // fetch projects corresponding to next page number..
-        _previousSearchedProjectsBatch = await _projectsApi.searchProjects(
-          query,
-          page: _nextPageNumber,
-          size: size,
-        );
-      } else {
-        // fetch projects for the very first time..
-        _previousSearchedProjectsBatch = await _projectsApi.searchProjects(
-          query,
-          size: size,
-        );
-      }
-      _searchedProjects.addAll(previousSearchedProjectsBatch!.data);
+      _previousSearchedProjectsBatch = batch;
+      _searchedProjects.addAll(batch.data);
       _showSearchedResult = true;
       setStateFor(SEARCH_PROJECTS, ViewState.Success);
     } on Failure catch (f) {
+      if (searchId != _searchId) return;
       setStateFor(SEARCH_PROJECTS, ViewState.Error);
       setErrorMessageFor(SEARCH_PROJECTS, f.message);
     }
