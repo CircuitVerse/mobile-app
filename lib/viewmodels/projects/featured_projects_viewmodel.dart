@@ -93,7 +93,10 @@ class FeaturedProjectsViewModel extends BaseModel {
   Future searchProjects(String query, {int size = 5, bool load = false}) async {
     try {
       setStateFor(SEARCH_PROJECTS, ViewState.Busy);
-      if (!load) _searchedProjects.clear();
+      if (!load) {
+        _searchedProjects.clear();
+        _previousSearchedProjectsBatch = null;
+      }
       if (previousSearchedProjectsBatch?.links.next != null) {
         // fetch next batch of projects..
         String _nextPageLink = previousSearchedProjectsBatch?.links.next;

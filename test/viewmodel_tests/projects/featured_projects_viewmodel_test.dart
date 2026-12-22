@@ -15,6 +15,57 @@ void main() {
 
     var _projects = Projects.fromJson(mockProjects);
 
+    group('searchProjects -', () {
+      test('resubmitting the same query starts at page one', () async {
+        final api = getAndRegisterProjectsApiMock();
+        when(api.searchProjects('counter')).thenAnswer((_) async => _projects);
+        when(
+          api.searchProjects('counter', page: 2),
+        ).thenAnswer((_) async => _projects);
+
+        final model = FeaturedProjectsViewModel();
+        await model.searchProjects('counter');
+        await model.searchProjects('counter');
+
+        verify(api.searchProjects('counter')).called(2);
+        verifyNever(api.searchProjects('counter', page: 2));
+        expect(model.projects, _projects.data);
+      });
+
+      test('editing the query replaces results starting at page one', () async {
+        final api = getAndRegisterProjectsApiMock();
+        final matches = Projects.fromJson(mockProjects);
+        when(api.searchProjects('counter')).thenAnswer((_) async => _projects);
+        when(api.searchProjects('adder')).thenAnswer((_) async => matches);
+        when(
+          api.searchProjects('adder', page: 2),
+        ).thenAnswer((_) async => _projects);
+
+        final model = FeaturedProjectsViewModel();
+        await model.searchProjects('counter');
+        await model.searchProjects('adder');
+
+        verify(api.searchProjects('adder')).called(1);
+        expect(model.projects, matches.data);
+      });
+
+      test('loading more appends the next page', () async {
+        final api = getAndRegisterProjectsApiMock();
+        final nextPage = Projects.fromJson(mockProjects);
+        when(api.searchProjects('counter')).thenAnswer((_) async => _projects);
+        when(
+          api.searchProjects('counter', page: 2),
+        ).thenAnswer((_) async => nextPage);
+
+        final model = FeaturedProjectsViewModel();
+        await model.searchProjects('counter');
+        await model.searchProjects('counter', load: true);
+
+        verify(api.searchProjects('counter', page: 2)).called(1);
+        expect(model.projects, [..._projects.data, ...nextPage.data]);
+      });
+    });
+
     group('fetchFeaturedProjects -', () {
       test(
         'When first time fetched & service returns success response',
