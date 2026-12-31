@@ -142,7 +142,8 @@ class _MyGroupsViewState extends State<MyGroupsView>
                       ),
                     );
                   }
-                  if (_model.previousMentoredGroupsBatch?.links.next != null) {
+                  final batch = _model.previousMentoredGroupsBatch;
+                  if (batch?.links.nextPageNumber != null) {
                     _ownedGroups.add(
                       CVAddIconButton(onPressed: _model.fetchMentoredGroups),
                     );
@@ -153,7 +154,8 @@ class _MyGroupsViewState extends State<MyGroupsView>
                     _joinedGroups.add(GroupMemberCard(group: group));
                   }
 
-                  if (_model.previousMemberGroupsBatch?.links.next != null) {
+                  final batch = _model.previousMemberGroupsBatch;
+                  if (batch?.links.nextPageNumber != null) {
                     _joinedGroups.add(
                       CVAddIconButton(onPressed: _model.fetchMemberGroups),
                     );

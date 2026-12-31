@@ -124,7 +124,7 @@ class _UserFavouritesViewState extends State<UserFavouritesView>
           }
         }
 
-        if (model.previousUserFavouritesBatch?.links.next != null) {
+        if (model.previousUserFavouritesBatch?.links.nextPageNumber != null) {
           _items.add(
             CVAddIconButton(
               onPressed: () => model.fetchUserFavourites(userId: widget.userId),

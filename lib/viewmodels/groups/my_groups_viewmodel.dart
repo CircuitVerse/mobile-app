@@ -56,23 +56,16 @@ class MyGroupsViewModel extends BaseModel {
 
   Future? fetchMentoredGroups() async {
     try {
-      if (previousMentoredGroupsBatch?.links.next != null) {
-        // fetch next batch of mentoring groups..
-        String _nextPageLink = previousMentoredGroupsBatch!.links.next;
-        var _nextPageNumber = int.parse(
-          _nextPageLink.substring(_nextPageLink.length - 1),
-        );
-        // fetch groups corresponding to next page number..
-        previousMentoredGroupsBatch = await _groupsApi.fetchOwnedGroups(
-          page: _nextPageNumber,
-        );
-      } else {
-        // Set State as busy only very first time..
-        setStateFor(FETCH_OWNED_GROUPS, ViewState.Busy);
-        // fetch mentoring groups for the very first time..
-        previousMentoredGroupsBatch = await _groupsApi.fetchOwnedGroups();
-      }
+      final previous = previousMentoredGroupsBatch;
+      final page = previous == null ? 1 : previous.links.nextPageNumber;
+      if (page == null) return;
 
+      if (previous == null) {
+        setStateFor(FETCH_OWNED_GROUPS, ViewState.Busy);
+      }
+      previousMentoredGroupsBatch = await _groupsApi.fetchOwnedGroups(
+        page: page,
+      );
       ownedGroups.addAll(previousMentoredGroupsBatch?.data ?? []);
 
       setStateFor(FETCH_OWNED_GROUPS, ViewState.Success);
@@ -84,23 +77,16 @@ class MyGroupsViewModel extends BaseModel {
 
   Future? fetchMemberGroups() async {
     try {
-      if (previousMemberGroupsBatch?.links.next != null) {
-        // fetch next batch of member groups..
-        String _nextPageLink = previousMemberGroupsBatch!.links.next;
-        var _nextPageNumber = int.parse(
-          _nextPageLink.substring(_nextPageLink.length - 1),
-        );
-        // fetch groups corresponding to next page number..
-        previousMemberGroupsBatch = await _groupsApi.fetchMemberGroups(
-          page: _nextPageNumber,
-        );
-      } else {
-        // Set State as busy only very first time..
-        setStateFor(FETCH_MEMBER_GROUPS, ViewState.Busy);
-        // fetch mentoring groups for the very first time..
-        previousMemberGroupsBatch = await _groupsApi.fetchMemberGroups();
-      }
+      final previous = previousMemberGroupsBatch;
+      final page = previous == null ? 1 : previous.links.nextPageNumber;
+      if (page == null) return;
 
+      if (previous == null) {
+        setStateFor(FETCH_MEMBER_GROUPS, ViewState.Busy);
+      }
+      previousMemberGroupsBatch = await _groupsApi.fetchMemberGroups(
+        page: page,
+      );
       memberGroups.addAll(previousMemberGroupsBatch?.data ?? []);
 
       setStateFor(FETCH_MEMBER_GROUPS, ViewState.Success);

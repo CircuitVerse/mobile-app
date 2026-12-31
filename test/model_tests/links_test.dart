@@ -16,5 +16,25 @@ void main() {
       expect(_links.next, '{url}?page[number]=3');
       expect(_links.last, '{url}?page[number]=3');
     });
+
+    test('Reads the encoded page number before other query parameters', () {
+      final links = Links.fromJson(mockLinks);
+      links.next = '/projects?page%5Bnumber%5D=123&page%5Bsize%5D=5';
+
+      expect(links.nextPageNumber, 123);
+    });
+
+    test('Returns null when there is no valid next page', () {
+      final links = Links.fromJson(mockLinks);
+      for (final link in [
+        null,
+        '?page[size]=5',
+        '?page[number]=abc',
+        '?page[number]=0',
+      ]) {
+        links.next = link;
+        expect(links.nextPageNumber, isNull);
+      }
+    });
   });
 }
