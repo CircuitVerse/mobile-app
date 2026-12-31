@@ -19,4 +19,13 @@ class Links {
   dynamic prev;
   dynamic next;
   String last;
+
+  int? get nextPageNumber {
+    final link = next;
+    if (link is! String) return null;
+
+    final number = Uri.tryParse(link)?.queryParameters['page[number]'];
+    final page = int.tryParse(number ?? '');
+    return page != null && page > 0 ? page : null;
+  }
 }

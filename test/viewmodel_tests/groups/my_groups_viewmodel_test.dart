@@ -60,23 +60,27 @@ void main() {
         },
       );
 
-      test(
-        'When not first time fetched & service returns success response',
-        () async {
-          var _mockGroupsApi = getAndRegisterGroupsApiMock();
+      for (final page in [2, 10, 11]) {
+        test('Requests page $page and appends results', () async {
+          final api = getAndRegisterGroupsApiMock();
           when(
-            _mockGroupsApi.fetchOwnedGroups(page: 2),
-          ).thenAnswer((_) => Future.value(_groups));
+            api.fetchOwnedGroups(page: page),
+          ).thenAnswer((_) async => _groups);
 
-          var _model = MyGroupsViewModel();
-          _model.previousMentoredGroupsBatch = _groups;
-          await _model.fetchMentoredGroups();
+          final previous = Groups.fromJson(mockGroups);
+          previous.links.next = '{url}?page[number]=$page';
+          final model = MyGroupsViewModel();
+          model.previousMentoredGroupsBatch = previous;
+          model.ownedGroups.addAll(previous.data);
 
-          verify(_mockGroupsApi.fetchOwnedGroups(page: 2));
-          expect(_model.stateFor(_model.FETCH_OWNED_GROUPS), ViewState.Success);
-          expect(_model.previousMentoredGroupsBatch, _groups);
-        },
-      );
+          await model.fetchMentoredGroups();
+
+          verify(api.fetchOwnedGroups(page: page)).called(1);
+          expect(model.stateFor(model.FETCH_OWNED_GROUPS), ViewState.Success);
+          expect(model.previousMentoredGroupsBatch, _groups);
+          expect(model.ownedGroups, [...previous.data, ..._groups.data]);
+        });
+      }
 
       test(
         'When first time fetched & service returns error response',
@@ -121,26 +125,27 @@ void main() {
         },
       );
 
-      test(
-        'When not first time fetched & service returns success response',
-        () async {
-          var _mockGroupsApi = getAndRegisterGroupsApiMock();
+      for (final page in [2, 10, 11]) {
+        test('Requests page $page and appends results', () async {
+          final api = getAndRegisterGroupsApiMock();
           when(
-            _mockGroupsApi.fetchMemberGroups(page: 2),
-          ).thenAnswer((_) => Future.value(_groups));
+            api.fetchMemberGroups(page: page),
+          ).thenAnswer((_) async => _groups);
 
-          var _model = MyGroupsViewModel();
-          _model.previousMemberGroupsBatch = _groups;
-          await _model.fetchMemberGroups();
+          final previous = Groups.fromJson(mockGroups);
+          previous.links.next = '{url}?page[number]=$page';
+          final model = MyGroupsViewModel();
+          model.previousMemberGroupsBatch = previous;
+          model.memberGroups.addAll(previous.data);
 
-          verify(_mockGroupsApi.fetchMemberGroups(page: 2));
-          expect(
-            _model.stateFor(_model.FETCH_MEMBER_GROUPS),
-            ViewState.Success,
-          );
-          expect(_model.previousMemberGroupsBatch, _groups);
-        },
-      );
+          await model.fetchMemberGroups();
+
+          verify(api.fetchMemberGroups(page: page)).called(1);
+          expect(model.stateFor(model.FETCH_MEMBER_GROUPS), ViewState.Success);
+          expect(model.previousMemberGroupsBatch, _groups);
+          expect(model.memberGroups, [...previous.data, ..._groups.data]);
+        });
+      }
 
       test(
         'When first time fetched & service returns error response',

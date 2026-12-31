@@ -51,28 +51,17 @@ class UserFavouritesViewModel extends BaseModel {
 
   Future? fetchUserFavourites({String? userId}) async {
     try {
-      if (previousUserFavouritesBatch?.links.next != null) {
-        // fetch next batch of projects..
-        String _nextPageLink = previousUserFavouritesBatch!.links.next;
+      final previous = previousUserFavouritesBatch;
+      final page = previous == null ? 1 : previous.links.nextPageNumber;
+      if (page == null) return;
 
-        var _nextPageNumber = int.parse(
-          _nextPageLink.substring(_nextPageLink.length - 1),
-        );
-
-        // fetch projects corresponding to next page number..
-        previousUserFavouritesBatch = await _projectsApi.getUserFavourites(
-          userId ?? _localStorageService.currentUser!.data.id,
-          page: _nextPageNumber,
-        );
-      } else {
-        // Set State as busy only very first time..
+      if (previous == null) {
         setStateFor(FETCH_USER_FAVOURITES, ViewState.Busy);
-        // fetch projects for the very first time..
-        previousUserFavouritesBatch = await _projectsApi.getUserFavourites(
-          userId ?? _localStorageService.currentUser!.data.id,
-        );
       }
-
+      previousUserFavouritesBatch = await _projectsApi.getUserFavourites(
+        userId ?? _localStorageService.currentUser!.data.id,
+        page: page,
+      );
       userFavourites.addAll(previousUserFavouritesBatch!.data);
 
       setStateFor(FETCH_USER_FAVOURITES, ViewState.Success);

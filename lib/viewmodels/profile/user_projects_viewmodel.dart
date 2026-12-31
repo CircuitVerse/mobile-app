@@ -43,27 +43,17 @@ class UserProjectsViewModel extends BaseModel {
 
   Future? fetchUserProjects({String? userId}) async {
     try {
-      if (previousUserProjectsBatch?.links.next != null) {
-        // fetch next batch of projects..
-        String _nextPageLink = previousUserProjectsBatch!.links.next;
+      final previous = previousUserProjectsBatch;
+      final page = previous == null ? 1 : previous.links.nextPageNumber;
+      if (page == null) return;
 
-        var _nextPageNumber = int.parse(
-          _nextPageLink.substring(_nextPageLink.length - 1),
-        );
-
-        // fetch projects corresponding to next page number..
-        previousUserProjectsBatch = await _projectsApi.getUserProjects(
-          userId ?? _localStorageService.currentUser!.data.id,
-          page: _nextPageNumber,
-        );
-      } else {
-        // Set State as busy only very first time..
+      if (previous == null) {
         setStateFor(FETCH_USER_PROJECTS, ViewState.Busy);
-        // fetch projects for the very first time..
-        previousUserProjectsBatch = await _projectsApi.getUserProjects(
-          userId ?? _localStorageService.currentUser!.data.id,
-        );
       }
+      previousUserProjectsBatch = await _projectsApi.getUserProjects(
+        userId ?? _localStorageService.currentUser!.data.id,
+        page: page,
+      );
       userProjects.addAll(previousUserProjectsBatch!.data);
       setStateFor(FETCH_USER_PROJECTS, ViewState.Success);
     } on Failure catch (f) {

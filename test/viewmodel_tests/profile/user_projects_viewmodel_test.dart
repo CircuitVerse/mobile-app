@@ -34,7 +34,7 @@ void main() {
       });
     });
 
-    group('fetchUserFavourites -', () {
+    group('fetchUserProjects -', () {
       test(
         'When first time fetched & service returns success response',
         () async {
@@ -56,27 +56,27 @@ void main() {
         },
       );
 
-      test(
-        'When not first time fetched & service returns success response',
-        () async {
-          var _mockProjectsApi = getAndRegisterProjectsApiMock();
+      for (final page in [2, 10, 11]) {
+        test('Requests page $page and appends results', () async {
+          final api = getAndRegisterProjectsApiMock();
           when(
-            _mockProjectsApi.getUserProjects('1', page: 2),
-          ).thenAnswer((_) => Future.value(_projects));
+            api.getUserProjects('1', page: page),
+          ).thenAnswer((_) async => _projects);
 
-          var _model = UserProjectsViewModel();
-          _model.previousUserProjectsBatch = _projects;
-          await _model.fetchUserProjects(userId: '1');
+          final previous = Projects.fromJson(mockProjects);
+          previous.links.next = '{url}?page[number]=$page';
+          final model = UserProjectsViewModel();
+          model.previousUserProjectsBatch = previous;
+          model.userProjects.addAll(previous.data);
 
-          // verify API call to page 2 is made
-          verify(_mockProjectsApi.getUserProjects('1', page: 2));
-          expect(
-            _model.stateFor(_model.FETCH_USER_PROJECTS),
-            ViewState.Success,
-          );
-          expect(_model.previousUserProjectsBatch, _projects);
-        },
-      );
+          await model.fetchUserProjects(userId: '1');
+
+          verify(api.getUserProjects('1', page: page)).called(1);
+          expect(model.stateFor(model.FETCH_USER_PROJECTS), ViewState.Success);
+          expect(model.previousUserProjectsBatch, _projects);
+          expect(model.userProjects, [...previous.data, ..._projects.data]);
+        });
+      }
 
       test(
         'When userId not passed, API calls is made with _currentUser.id',
